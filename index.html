@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Розыгрыши | Очистка интернета | Реклама | Защита</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #0a0a0a;
+            --light-bg: #1a1a1a;
+            --card-bg: rgba(30, 30, 30, 0.95);
+            --text-light: #ffffff;
+            --text-gray: #b0b0b0;
+            --accent: #ffffff;
+            --accent-light: #e0e0e0;
+            --accent-dark: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Exo 2', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Canvas для анимированного фона */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Частицы */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Анимация загрузки */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            transition: opacity 0.8s, visibility 0.8s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-spinner {
+            width: 70px;
+            height: 70px;
+            border: 4px solid transparent;
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .loader-spinner::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 3px solid transparent;
+            border-top: 3px solid var(--accent-light);
+            border-radius: 50%;
+            animation: spin 2s linear infinite reverse;
+        }
+
+        .loader-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.3),
+                0 0 20px rgba(255, 255, 255, 0.2),
+                0 0 30px rgba(160, 160, 160, 0.1);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            padding: 4rem 2rem 3rem;
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 4.5rem;
+            line-height: 1;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .logo-top {
+            color: var(--accent);
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.3),
+                0 0 20px rgba(255, 255, 255, 0.2);
+            display: block;
+        }
+
+        .logo-bottom {
+            color: var(--accent-light);
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.2),
+                0 0 20px rgba(160, 160, 160, 0.1);
+            display: block;
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            color: var(--text-light);
+            position: relative;
+        }
+
+        .tagline {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            color: var(--accent-light);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .terminal {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            font-family: 'Courier New', monospace;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .terminal-content {
+            color: var(--accent-light);
+            line-height: 1.5;
+        }
+
+        .terminal-content span {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: var(--accent-light);
+            margin-left: 4px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            flex: 1;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s forwards 0.5s;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-light);
+        }
+
+        .card h2 {
+            color: var(--accent);
+            margin-bottom: 1.8rem;
+            font-size: 2.2rem;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1.5px;
+            position: relative;
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .card h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        .card p {
+            margin-bottom: 1.8rem;
+            line-height: 1.7;
+            font-size: 1.15rem;
+            color: var(--text-gray);
+            flex-grow: 1;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            text-decoration: none;
+            font-weight: 700;
+            border: 2px solid var(--accent);
+            color: var(--text-light);
+            background: var(--light-bg);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 1rem;
+            margin-top: auto;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            color: var(--dark-bg);
+            border-color: var(--accent-light);
+        }
+
+        .btn i {
+            margin-right: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2.5rem;
+            margin: 4rem 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            margin-top: auto;
+            border-top: 2px solid var(--accent);
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(10, 10, 10, 1) 0%, rgba(10, 10, 10, 0) 100%);
+            pointer-events: none;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.8rem;
+            margin-top: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .social-links a {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-bg);
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-5px);
+            background: var(--accent);
+            color: var(--dark-bg);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .copyright {
+            margin-top: 2.5rem;
+            color: var(--text-gray);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .feature-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent-light);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin: 0.5rem 0.3rem;
+            border: 1px solid var(--accent);
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .tech-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 80px;
+        }
+
+        .tech-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.8rem;
+            color: var(--accent-light);
+        }
+
+        .tech-name {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .bot-icon {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 3rem;
+            color: var(--accent);
+            opacity: 0.2;
+        }
+
+        .guarantee {
+            background: var(--card-bg);
+            padding: 2rem;
+            border: 2px solid var(--accent);
+            margin: 3rem 0;
+            text-align: center;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .guarantee h3 {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+        }
+
+        .guarantee p {
+            font-size: 1.3rem;
+            color: var(--text-light);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 992px) {
+            .logo {
+                font-size: 3.5rem;
+            }
+            
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo {
+                font-size: 2.8rem;
+            }
+            
+            .card {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .card {
+                padding: 1.8rem 1.5rem;
+            }
+            
+            .loader-text {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas для анимированного фона -->
+    <canvas id="bg-canvas"></canvas>
+    
+    <!-- Анимация загрузки -->
+    <div class="loader" id="loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">@MetaSkype</div>
+    </div>
+
+    <!-- Частицы -->
+    <div id="particles-js"></div>
+
+    <header>
+        <div class="logo">
+            <span class="logo-top">MetaSkype</span>
+            <span class="logo-bottom">Site</span>
+        </div>
+        <p class="subtitle">Розыгрыши | Очистка интернета | Реклама</p>
+        <p class="tagline">Защита</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <i class="fab fa-telegram bot-icon"></i>
+            <h2>О нас</h2>
+            <p>MetaSkype - самостоятельный и сильный проект созданный такой личностью как "Найс"</p>
+            <p>В нашем канале есть разнго рода контент, например заливы личностей и розыгрыши, так же вы можете купить у нас рекламу, анимированные эмодзи и защиту от проекта.</p>
+            
+            <div style="margin-top: 2rem; text-align: center;">
+                <span class="feature-badge"><i class="fas fa-shield-alt"></i> Защита</span>
+                <span class="feature-badge"><i class="fas fa-ad"></i> Реклама</span>
+                <span class="feature-badge"><i class="fas fa-smile"></i> Анимированные эмодзи</span>
+            </div>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot dot-red"></div>
+                <div class="terminal-dot dot-yellow"></div>
+                <div class="terminal-dot dot-green"></div>
+            </div>
+            <div class="terminal-content">
+                <span>user@portfolio:~$</span> Metaskype<br>
+                > MetaSkype - самостоятельный и сильный проект<br><br>
+                <span>user@portfolio:~$</span> очистка интернета от мусора<br>
+                > Защита, реклама, пробив информации<br>
+                > Помощь мирным<br>
+                > Доступные цены<br>
+                > Наши фанаты лучшие! <br><br>
+                <span>user@portfolio:~$</span> <span class="cursor"></span>
+            </div>
+        </div>
+
+        <div class="guarantee">
+            <h3><i class="fas fa-shield-alt"></i> Гарантия защиты</h3>
+            <p>Наша команда старается отвечать вам довольно оперативно и качественно защищает.</p>
+        </div>
+
+        <h2 style="text-align: center; margin-bottom: 2rem; font-family: 'Orbitron', sans-serif; letter-spacing: 2px; color: var(--accent); text-transform: uppercase;">Другие услуги</h2>
+        
+        <div class="grid">
+            <div class="card">
+                <i class="fas fa-ad bot-icon"></i>
+                <h2>Реклама</h2>
+                <p>Мы рекламируем абсолютно любые услуги в нашем канале практически на 2000 человек за маленькие цены.</p>
+                <a href="https://t.me/prince_nays" class="btn"><i class="fas fa-ad"></i> Заказать рекламу</a>
+            </div>
+
+            <div class="card">
+                <i class="fas fa-laptop-code bot-icon"></i>
+                <h2>Анимированные эмодзи</h2>
+                <p>Создание анимированных эмодзи телеграм премиум с красивым дизайном.</p>
+                <a href="https://t.me/prince_nays" class="btn"><i class="fas fa-smile"></i> Заказать эмодзи</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="social-links">
+            <a href="https://t.me/prince_nays" target="_blank"><i class="fab fa-telegram"></i></a>
+            <a href="https://t.me/MetaSkype" target="_blank"><i class="fas fa-bullhorn"></i></a>
+        </div>
+        <p class="copyright">© 2025 MetaSkype - все права защищены.</p>
+    </footer>
+
+    <!-- Скрипты -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // Анимация загрузки
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1800);
+        });
+
+        // Анимированный фон как на xarion.github.io
+        document.addEventListener('DOMContentLoaded', function() {
+            // Создание сетчатого фона
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let animationId;
+            
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                drawBackground();
+            }
+            
+            function drawBackground() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Создание сетки
+                const gridSize = 50;
+                const offsetX = (performance.now() / 200) % gridSize;
+                const offsetY = (performance.now() / 200) % gridSize;
+                
+                ctx.strokeStyle = 'rgba(80, 80, 80, 0.2)';
+                ctx.lineWidth = 0.5;
+                
+                // Вертикальные линии
+                for (let x = -offsetX; x < canvas.width; x += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                
+                // Горизонтальные линии
+                for (let y = -offsetY; y < canvas.height; y += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+                
+                // Точки на пересечениях
+                ctx.fillStyle = 'rgba(120, 120, 120, 0.3)';
+                for (let x = -offsetX; x < canvas.width; x += gridSize) {
+                    for (let y = -offsetY; y < canvas.height; y += gridSize) {
+                        ctx.beginPath();
+                        ctx.arc(x, y, 1, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+            
+            // Анимация фона
+            function animateBackground() {
+                drawBackground();
+                animationId = requestAnimationFrame(animateBackground);
+            }
+            
+            function stopAnimation() {
+                cancelAnimationFrame(animationId);
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('blur', stopAnimation);
+            window.addEventListener('focus', animateBackground);
+            
+            resizeCanvas();
+            animateBackground();
+
+            // Частицы
+            try {
+                particlesJS('particles-js', {
+                    "particles": {
+                        "number": {
+                            "value": 80,
+                            "density": {
+                                "enable": true,
+                                "value_area": 800
+                            }
+                        },
+                        "color": {
+                            "value": "#ffffff"
+                        },
+                        "shape": {
+                            "type": "circle",
+                            "stroke": {
+                                "width": 0,
+                                "color": "#000000"
+                            },
+                            "polygon": {
+                                "nb_sides": 5
+                            }
+                        },
+                        "opacity": {
+                            "value": 0.5,
+                            "random": true,
+                            "anim": {
+                                "enable": true,
+                                "speed": 1,
+                                "opacity_min": 0.1,
+                                "sync": false
+                            }
+                        },
+                        "size": {
+                            "value": 3,
+                            "random": true,
+                            "anim": {
+                                "enable": true,
+                                "speed": 2,
+                                "size_min": 0.1,
+                                "sync": false
+                            }
+                        },
+                        "line_linked": {
+                            "enable": true,
+                            "distance": 150,
+                            "color": "#ffffff",
+                            "opacity": 0.2,
+                            "width": 1
+                        },
+                        "move": {
+                            "enable": true,
+                            "speed": 1,
+                            "direction": "none",
+                            "random": true,
+                            "straight": false,
+                            "out_mode": "out",
+                            "bounce": false,
+                            "attract": {
+                                "enable": true,
+                                "rotateX": 600,
+                                "rotateY": 1200
+                            }
+                        }
+                    },
+                    "interactivity": {
+                        "detect_on": "canvas",
+                        "events": {
+                            "onhover": {
+                                "enable": true,
+                                "mode": "grab"
+                            },
+                            "onclick": {
+                                "enable": true,
+                                "mode": "push"
+                            },
+                            "resize": true
+                        },
+                        "modes": {
+                            "grab": {
+                                "distance": 140,
+                                "line_linked": {
+                                    "opacity": 0.5
+                                }
+                            },
+                            "bubble": {
+                                "distance": 400,
+                                "size": 40,
+                                "duration": 2,
+                                "opacity": 8,
+                                "speed": 3
+                            },
+                            "repulse": {
+                                "distance": 200,
+                                "duration": 0.4
+                            },
+                            "push": {
+                                "particles_nb": 4
+                            },
+                            "remove": {
+                                "particles_nb": 2
+                            }
+                        }
+                    },
+                    "retina_detect": true
+                });
+            } catch (error) {
+                console.error('Ошибка при инициализации частиц:', error);
+            }
+
+            // Анимация появления карточек
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.animation = `fadeInUp 0.7s forwards ${0.3 + index * 0.2}s`;
+            });
+            
+            // Эмуляция терминала
+            const terminalContent = document.querySelector('.terminal-content');
+            const originalText = terminalContent.innerHTML;
+            
+            // Очищаем терминал перед началом анимации
+            terminalContent.innerHTML = '<span>user@portfolio:~$</span> <span class="cursor"></span>';
+            
+            // Функция для печати текста с эффектом набора
+            function typeText(text, index = 0) {
+                if (index < text.length) {
+                    terminalContent.innerHTML = text.substring(0, index + 1) + '<span class="cursor"></span>';
+                    setTimeout(() => typeText(text, index + 1), 30);
+                }
+            }
+            
+            // Запускаем анимацию после загрузки страницы
+            setTimeout(() => {
+                typeText(originalText);
+            }, 2500);
+        });
+    </script>
+</body>
+</html>
